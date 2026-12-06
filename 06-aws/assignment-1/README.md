@@ -10,7 +10,7 @@ For this assignment I built a custom VPC in AWS from scratch, with a public and 
 
 ## Architecture
 
-![Architecture diagram](screenshots/aws-assignment-1-architecture.drawio.png)
+![Architecture diagram](screenshots/aws-assignment-1-architecture.png)
 
 | Resource | CIDR / IP |
 |---|---|
