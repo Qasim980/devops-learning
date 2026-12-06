@@ -1,13 +1,27 @@
-version: '3.12-slim'
 services:
   web:
-    image: challenge:latest
     build: .
-    ports:
-      - "5003:5003"
+    expose:
+      - "5003"
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
     depends_on:
       - redis
+
   redis:
-    image: "redis:latest"
+    image: redis:latest
+    volumes:
+      - redis-data:/data
+
+  nginx:
+    image: nginx:latest
     ports:
-      - "6379:6379"
+    - "5003:5003"
+    volumes:
+    - ./nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+    - web
+
+volumes:
+  redis-data:

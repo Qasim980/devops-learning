@@ -10,7 +10,7 @@ For this assignment I built a custom VPC in AWS from scratch, with a public and 
 
 ## Architecture
 
-![Architecture diagram](aws-assignment-1-architecture.drawio.png)
+![Architecture diagram](screenshots/aws-assignment-1-architecture.drawio.png)
 
 | Resource | CIDR / IP |
 |---|---|
@@ -21,7 +21,7 @@ For this assignment I built a custom VPC in AWS from scratch, with a public and 
 
 Here's the VPC resource map showing how it all links together: both subnets in `eu-west-2a`, each with its own route table, `public-rt` going to the Internet Gateway and `private-rt` going to the NAT Gateway.
 
-![VPC resource map](ss-vpc-resourcemap.png)
+![VPC resource map](screenshots/ss-vpc-resourcemap.png)
 
 ---
 
@@ -29,7 +29,7 @@ Here's the VPC resource map showing how it all links together: both subnets in `
 
 I created the VPC using the "VPC only" option with a CIDR of `10.0.0.0/16`.
 
-![VPC](ss-vpc.png)
+![VPC](screenshots/ss-vpc.png)
 
 Then I created two subnets inside it, both in `eu-west-2a`:
 
@@ -38,8 +38,8 @@ Then I created two subnets inside it, both in `eu-west-2a`:
 
 At this point both subnets are basically the same. What makes one public is the route table, which comes later.
 
-![Public subnet](ss-public-subnet.png)
-![Private subnet](ss-private-subnet.png)
+![Public subnet](screenshots/ss-public-subnet.png)
+![Private subnet](screenshots/ss-private-subnet.png)
 
 ## Step 2 – Internet access
 
@@ -49,8 +49,8 @@ At this point both subnets are basically the same. What makes one public is the 
 
 The NAT Gateway has to live in the public subnet because it needs to get out to the internet itself. The private instances send their traffic to the NAT, and the NAT sends it out through the IGW.
 
-![Internet Gateway](ss-igw.png)
-![NAT Gateway](ss-ngw.png)
+![Internet Gateway](screenshots/ss-igw.png)
+![NAT Gateway](screenshots/ss-ngw.png)
 
 ## Step 3 – Route tables
 
@@ -63,8 +63,8 @@ I created two route tables, added a default route to each, and associated them w
 
 Both also have the `10.0.0.0/16 → local` route that AWS adds automatically, which lets the subnets talk to each other.
 
-![Public route table](ss-public-rt.png)
-![Private route table](ss-private-rt.png)
+![Public route table](screenshots/ss-public-rt.png)
+![Private route table](screenshots/ss-private-rt.png)
 
 ## Step 4 – Security groups
 
@@ -74,19 +74,19 @@ I only added inbound rules and left outbound as the default. Security groups are
 - SSH (22) from My IP
 - HTTP (80) from My IP
 
-![Public security group](ss-public-sg.png)
+![Public security group](screenshots/ss-public-sg.png)
 
 **bastion-sg**
 - SSH (22) from My IP
 
-![Bastion security group](ss-bastion-sg.png)
+![Bastion security group](screenshots/ss-bastion-sg.png)
 
 **private-ec2-sg**
 - SSH (22) from `bastion-sg` only
 
 For the private instance I used the bastion's security group as the source instead of an IP address. That means anything using `bastion-sg` is allowed in, even if its IP changes, and nothing else can SSH in.
 
-![Private security group](ss-private-sg.png)
+![Private security group](screenshots/ss-private-sg.png)
 
 ## Step 5 – EC2 instances
 
@@ -98,11 +98,11 @@ For the private instance I used the bastion's security group as the source inste
 
 When launching each one I changed the network settings from the default VPC to my custom VPC, subnet and security group. Auto-assign public IP was enabled for the public and bastion instances and disabled for the private one.
 
-![EC2 instances](ss-ec2-instances.png)
+![EC2 instances](screenshots/ss-ec2-instances.png)
 
 ### SSH into the public EC2
 
-![SSH into public EC2](ss-sshaccess.png)
+![SSH into public EC2](screenshots/ss-sshaccess.png)
 
 ### Web access
 
@@ -116,11 +116,11 @@ curl -I http://localhost
 
 Loading the public IP in my browser shows the nginx welcome page:
 
-![nginx in browser](ss-browseraccess.png)
+![nginx in browser](screenshots/ss-browseraccess.png)
 
 To check the security group was actually restricting HTTP to my IP, I tried the same address from my phone on mobile data (a different IP). It timed out, which is what I wanted.
 
-<img src="Connection%20timed%20out.png" alt="HTTP blocked from another IP" width="250">
+<img src="screenshots/Connection%20timed%20out.png" alt="HTTP blocked from another IP" width="250">
 
 ---
 
@@ -134,7 +134,7 @@ In the screenshot below:
 2. SSH straight to the private EC2's IP (`10.0.2.245`) from my laptop just hangs, because it has no public IP and isn't reachable from the internet
 3. Going through the bastion with ProxyJump (`ssh -J`) is the way in
 
-![Bastion and ProxyJump](ss-bastion-proxyjump.png)
+![Bastion and ProxyJump](screenshots/ss-bastion-proxyjump.png)
 
 ProxyJump means my key stays on my laptop and never gets copied onto the bastion. I also set it up in my SSH config so I don't have to type the full command:
 
@@ -155,7 +155,7 @@ Host private-ec2
 
 I enabled detailed monitoring on the public EC2 (Actions → Monitor and troubleshoot → Manage detailed monitoring), which gives 1-minute metrics instead of 5. The Monitoring tab shows CPU, network and CPU credit graphs:
 
-![Monitoring tab](ss-monitoring.png)
+![Monitoring tab](screenshots/ss-monitoring.png)
 
 Then I created a CloudWatch alarm, `public-ec2-high-cpu`:
 
@@ -173,7 +173,7 @@ stress-ng --cpu 0 --timeout 300
 
 CPU spiked to 100%, past the 70% line, and the alarm went into "In alarm" (the red strip on the timeline). I got the email alert, and it went back to OK once the test finished.
 
-![CloudWatch alarm](ss-cloudwatchalarm.png)
+![CloudWatch alarm](screenshots/ss-cloudwatchalarm.png)
 
 ---
 

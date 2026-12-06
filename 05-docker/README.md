@@ -9,12 +9,12 @@ This module covers containers and Docker: building and running images, connectin
 ## 📁 What's in this folder
 
 ```
-docker/
-├── README.md          ← you are here
+05-docker/
+├── README.md            ← you are here
 ├── notes/
-│   ├── README.md      ← Part 1: Fundamentals
-│   └── ADVANCED.md    ← Part 2: Beyond a single container
-└── challenge/         ← hands-on module challenge
+│   ├── fundamentals.md  ← Part 1: Fundamentals
+│   └── advanced.md      ← Part 2: Beyond a single container
+└── Challenge/           ← hands-on module challenge: Turnstile 🎟️
 ```
 
 ---
@@ -23,7 +23,7 @@ docker/
 
 My write-up of everything I learned in this module, split into two parts.
 
-### [Part 1: Fundamentals](notes/README.md)
+### [Part 1: Fundamentals](notes/fundamentals.md)
 - What containers are and the problem they solve
 - Docker's main parts (Engine, Hub, Compose)
 - Images vs containers
@@ -32,7 +32,7 @@ My write-up of everything I learned in this module, split into two parts.
 - The build → run workflow
 - Command cheat sheet and glossary
 
-### [Part 2: Beyond a single container](notes/ADVANCED.md)
+### [Part 2: Beyond a single container](notes/advanced.md)
 - Docker networking (bridge, host, none, custom networks)
 - Running multi-container apps with Docker Compose
 - Pushing and pulling images with Docker Hub and AWS ECR
@@ -42,25 +42,30 @@ My write-up of everything I learned in this module, split into two parts.
 
 ---
 
-## 🛠️ [challenge/](challenge/)
+## 🛠️ [Challenge/](Challenge/)
 
-### Multi-container app: Flask + Redis
+### 🎟️ Turnstile: multi-container app (Nginx + Flask + Redis)
 
-A Python Flask web app that counts page visits. The count is stored in Redis, and each service runs in its own container, managed by Docker Compose. **[Full write-up →](challenge/README.md)**
+> *Click through. Get counted.*
+
+A visit counter built from three containers managed by Docker Compose. Nginx receives each request and passes it to a Python Flask app, which stores the count in Redis. The pages are styled HTML templates that show your visitor number and which container served you. **[Full write-up →](Challenge/README.md)**
 
 ```
-Browser ──► web (Flask) :5003 ──► redis :6379
-            └──── Compose network ────┘
+Browser ──► nginx :5003 ──► web (Flask) :5003 ──► redis :6379 ──► 💾 redis-data
+            └──────────────── Compose network ────────────────┘
 ```
 
 **What I used:**
-- Two Dockerfiles: one for the Flask app, one for Redis
-- Docker Compose to define, build and connect both services
-- Compose's built-in DNS, so Flask reaches Redis by its service name, `redis`
+- A Dockerfile for the Flask app, plus the official `nginx` and `redis` images
+- Docker Compose to define, build and connect all three services
+- Compose's built-in DNS, so Nginx reaches Flask as `web` and Flask reaches Redis as `redis`
+- A named volume (`redis-data`) so the visit count survives `docker compose down`
+- Environment variables (`REDIS_HOST`, `REDIS_PORT`) instead of hard-coded connection details
+- Flask Jinja templates for the home and counter pages
 - A `.dockerignore` file to keep unneeded files out of the image
 
 **Key design decisions:**
-- Only the Flask app is published to the host. Redis stays on the internal network because it has no password by default.
+- Only Nginx is published to the host. Flask uses `expose`, and Redis stays internal because it has no password by default.
 - The Redis `INCR` command keeps the counter correct even with several Flask instances.
 - Flask binds to `0.0.0.0` so it accepts traffic from outside its container.
 - Dependencies are installed before the code is copied in, so editing `app.py` doesn't reinstall every package.
@@ -69,15 +74,16 @@ Browser ──► web (Flask) :5003 ──► redis :6379
 - A container started with plain `docker run` couldn't resolve `redis`, because it sits on the default network instead of the Compose network.
 - Port 5000 was taken by macOS AirPlay Receiver. I found it with `lsof` and moved the app to 5003.
 - An old pre-built image was serving stale code. I switched to `build:` and checked the code with `docker compose exec`.
+- The container IP `172.18.0.3` wouldn't load in the browser. On macOS, Docker Desktop runs containers in a VM, so you go through `localhost` instead.
 
 **How to run it:**
 
 ```bash
-cd challenge
+cd Challenge
 docker compose up --build
 ```
 
-Then open `http://localhost:5003/` for the welcome message, or `http://localhost:5003/count` to increase the visit count.
+Then open `http://localhost:5003/` for the home page, or `http://localhost:5003/count` to pass through the turnstile and increase the count.
 
 ---
 
