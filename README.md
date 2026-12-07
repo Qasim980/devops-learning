@@ -37,7 +37,7 @@ Each module contains:
 ## Progress Tracker
 
 | Module | Status |
-|--------|--------|-------|------|----------|
+|--------|--------|
 | [01 - Linux](./01-linux) | Complete|
 | [02 - Bash](./02-bash) | Complete |
 | [03 - Git](./03-git) | Completed |
