@@ -36,15 +36,15 @@ Each module contains:
 
 ## Progress Tracker
 
-| Module | Status | Notes | Labs | Projects |
-|--------|--------|-------|------|----------|
-| [01 - Linux](./01-linux) | Complete|
-| [02 - Bash](./02-bash) | Complete |
-| [03 - Git](./03-git) | Completed |
-| [04 - Networking](./04-networking) | Started |
-| [05 - Docker](./05-docker) | Not Started |
-| [06 - AWS](./06-aws) | Not Started |
-| [07 - Terraform](./07-terraform) | Not Started |
+| Module | Status |
+|--------|--------|
+| [01 - Linux](./01-linux) | Completed ✅ |
+| [02 - Bash](./02-bash) | Completed ✅ |
+| [03 - Git](./03-git) | Completed ✅ |
+| [04 - Networking](./04-networking) | Completed ✅ |
+| [05 - Docker](./05-docker) | Completed ✅ |
+| [06 - AWS](./06-aws) | Completed ✅ |
+| [07 - Terraform](./07-terraform) | Started ⚪️ |
 | [08 - CI/CD](./08-cicd) | Not Started |
 | [09 - Kubernetes](./09-kubernetes) | Not Started |
 
