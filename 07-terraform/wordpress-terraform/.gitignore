@@ -1,0 +1,12 @@
+# Terraform's downloaded plugins (big, and rebuilt by `terraform init`)
+.terraform/
+
+# State files: a full record of your infrastructure, can contain sensitive data
+*.tfstate
+*.tfstate.*
+
+# Your personal values, like your IP address
+terraform.tfvars
+
+# Never commit private keys
+*.pem
