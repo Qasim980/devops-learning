@@ -1,4 +1,4 @@
-# wordpress-terraform
+# Wordpress on AWS - Terraform Infrastructure
 
 WordPress running on a single EC2 instance, built with Terraform. This is Assignment 1 of the Terraform module on the CoderCo DevOps bootcamp.
 
