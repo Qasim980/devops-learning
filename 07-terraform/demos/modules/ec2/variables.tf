@@ -1,5 +1,6 @@
 variable "instance_type" {
   type        = string
+  description = "The type of instance to create"
 }
 
 locals {
