@@ -1,0 +1,25 @@
+#cloud-config
+
+package_update: true
+
+packages:
+  - nginx
+
+write_files:
+  - path: /var/www/html/index.html
+    owner: root:root
+    permissions: '0644'
+    defer: true
+    content: |
+      <!DOCTYPE html>
+      <html>
+        <head><title>${project_name}</title></head>
+        <body>
+          <h1>Deployed by cloud-init</h1>
+          <p>Project: ${project_name}</p>
+          <p>Configured automatically on first boot. No manual steps.</p>
+        </body>
+      </html>
+
+runcmd:
+  - systemctl enable --now nginx
