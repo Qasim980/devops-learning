@@ -1,8 +1,9 @@
 name: CoderCo CICD Pipeline
 
-on:
-  push:
+on: [push]
+
     jobs:
+      build:
       runs-on: ubuntu-latest
       steps:
         - name: Checkout code
